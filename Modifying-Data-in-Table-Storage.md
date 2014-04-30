@@ -71,12 +71,12 @@ For those purists who don't want to dirty their types with interfaces and attrib
 let getGameIdentifier g = 
     { PartitionKey = g.Developer; RowKey = sprintf "%s-%s" g.Name g.Platform }
     
-EntityIdentiferReader.GetIdentifier := getGameIdentifier
+EntityIdentiferReader.GetIdentifier <- getGameIdentifier
 ```
 
 The type of `GetIdentifier` is:
 ```
-('T -> EntityIdentifier) ref
+'T -> EntityIdentifier
 ```
 
 ### Setting up
