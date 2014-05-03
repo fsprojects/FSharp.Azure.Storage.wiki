@@ -15,7 +15,7 @@ type Game =
       Notes : string }
 ```
 
-We will use this record type in the examples below. We will also assume, for the sake of these examples, that the Developer field is also used as the PartitionKey and the Name field is used as the RowKey. To understand how FSharp.Azure conceptually separates record fields away from the PK and RK table properties, please read [[Modifying Data in Table Storage|this#specifying-the-partition-key-and-row-key]].
+We will use this record type in the examples below. We will also assume, for the sake of these examples, that the Developer field is also used as the PartitionKey and the Name field is used as the RowKey. To understand how FSharp.Azure conceptually separates record fields away from the PK and RK table properties, please read [[Modifying Data in Table Storage|Modifying-Data-in-Table-Storage#specifying-the-partition-key-and-row-key]].
 
 FSharp.Azure also supports querying class types that implement the `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
 
