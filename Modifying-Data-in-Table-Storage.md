@@ -52,14 +52,14 @@ To cope with this situation, you can implement an interface on the record type:
 
 ```
 type Game = 
-        { Name: string
-          Developer : string
-          Platform: string
-          HasMultiplayer : bool
-          Notes : string }
-        interface IEntityIdentifiable with
-            member g.GetIdentifier() = 
-                { PartitionKey = g.Developer; RowKey = sprintf "%s-%s" g.Name g.Platform }
+    { Name: string
+      Developer : string
+      Platform: string
+      HasMultiplayer : bool
+      Notes : string }
+    interface IEntityIdentifiable with
+        member g.GetIdentifier() = 
+           { PartitionKey = g.Developer; RowKey = sprintf "%s-%s" g.Name g.Platform }
 ```
 
 In the above example, we've derived the Row Key from both the Name and Platform fields.
