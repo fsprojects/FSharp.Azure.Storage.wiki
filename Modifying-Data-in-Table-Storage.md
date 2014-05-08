@@ -99,15 +99,15 @@ FSharp.Azure supports all the different Azure table storage modification operati
 
 ```
 type Operation<'T> =
-    | Insert of entity : 'T
-    | InsertOrMerge of entity : 'T
+    | Insert          of entity : 'T
+    | InsertOrMerge   of entity : 'T
     | InsertOrReplace of entity : 'T
-    | Replace of entity : 'T * etag : string
-    | ForceReplace of entity : 'T
-    | Merge of entity : 'T * etag : string
-    | ForceMerge of entity : 'T
-    | Delete of entity : 'T * etag : string
-    | ForceDelete of entity : 'T
+    | Replace         of entity : 'T * etag : string
+    | ForceReplace    of entity : 'T
+    | Merge           of entity : 'T * etag : string
+    | ForceMerge      of entity : 'T
+    | Delete          of entity : 'T * etag : string
+    | ForceDelete     of entity : 'T
 ```
 
 The `Operation` discriminated union is used to wrap your record instance and describes the modification operation, but doesn't actually perform it. You act upon the `Operation` by passing it to our `inGameTable` helper function (which calls the `inTable` library function). See below for examples for all the different types of operations.
