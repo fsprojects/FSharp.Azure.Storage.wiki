@@ -1,11 +1,11 @@
-To use the FSharp.Azure table storage functions, open the `TableStorage` module:
+To use the FSharp.Azure.Storage table storage functions, open the `TableStorage` module:
 
 ```
-open DigitallyCreated.FSharp.Azure.TableStorage
+open FSharp.Azure.Storage.Table
 ```
 
 ### Compatible Types
-In order to provide an idiomatic F# experience when talking to Azure table storage, FSharp.Azure supports the use of record types. For example, this is a record you could store in table storage:
+In order to provide an idiomatic F# experience when talking to Azure table storage, FSharp.Azure.Storage supports the use of record types. For example, this is a record you could store in table storage:
 
 ```
 type Game = 
@@ -30,9 +30,9 @@ In addition to record types, you can also use classes that implement the standar
 For the remainder of this document however, we will focus on using record types.
 
 ### Specifying the Partition Key and Row Key
-One of the design goals of the FSharp.Azure API is to ensure that your record types are persistence independent. This is unlike the standard `ITableEntity` interface, which forces you to implement the PartitionKey and RowKey properties. (And therefore if you're using that interface, you don't need to do any of things in this section.)
+One of the design goals of the FSharp.Azure.Storage API is to ensure that your record types are persistence independent. This is unlike the standard `ITableEntity` interface, which forces you to implement the PartitionKey and RowKey properties. (And therefore if you're using that interface, you don't need to do any of things in this section.)
 
-However, FSharp.Azure still needs to be able to derive a Partition Key and Row Key from your record type in order to be able to insert it (etc) into table storage. There are three ways of setting this up:
+However, FSharp.Azure.Storage still needs to be able to derive a Partition Key and Row Key from your record type in order to be able to insert it (etc) into table storage. There are three ways of setting this up:
 
 #### Attributes
 You can use attributes to specify which of your record fields are the PartitionKey and RowKey fields. Here's an example:
@@ -92,10 +92,10 @@ let tableClient = account.CreateCloudTableClient()
 let inGameTable game = inTable tableClient "Games" game
 ```
 
-This technique of taking a library function and fixing the `tableClient` and table name parameters is very common when using FSharp.Azure's API, and you can do it to other similar library functions.
+This technique of taking a library function and fixing the `tableClient` and table name parameters is very common when using FSharp.Azure.Storage's API, and you can do it to other similar library functions.
 
 ### Operations
-FSharp.Azure supports all the different Azure table storage modification operations and describes them in the `Operation` discriminated union:
+FSharp.Azure.Storage supports all the different Azure table storage modification operations and describes them in the `Operation` discriminated union:
 
 ```
 type Operation<'T> =
@@ -297,7 +297,7 @@ However, there are some restrictions on what can go into a batch. They are:
 * You cannot perform multiple operations on a single row in the same batch
 * There can be no more than 100 operations in a single batch
 
-FSharp.Azure provides functions to make batching easy. First we'll define a batching helper function:
+FSharp.Azure.Storage provides functions to make batching easy. First we'll define a batching helper function:
 ```
 let inGameTableAsBatch game = inTableAsBatch tableClient "Games" game
 ```
