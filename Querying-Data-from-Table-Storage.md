@@ -1,11 +1,11 @@
-To use the FSharp.Azure querying functions open the `TableStorage` module:
+To use the FSharp.Azure.Storage querying functions open the `TableStorage` module:
 
 ```
-open DigitallyCreated.FSharp.Azure.TableStorage
+open FSharp.Azure.Storage.Table
 ```
 
 ### Compatible Types
-To provide an idiomatic F# experience when querying table storage, FSharp.Azure supports the use of record types when querying. For example, the following record type would be used to read a table with columns that match the field names:
+To provide an idiomatic F# experience when querying table storage, FSharp.Azure.Storage supports the use of record types when querying. For example, the following record type would be used to read a table with columns that match the field names:
 
 ```
 type Game = 
@@ -15,12 +15,12 @@ type Game =
       Notes : string }
 ```
 
-We will use this record type in the examples below. We will also assume, for the sake of these examples, that the Developer field is also used as the PartitionKey and the Name field is used as the RowKey. To understand how FSharp.Azure conceptually separates record fields away from the PK and RK table properties, please read [[Modifying Data in Table Storage|Modifying-Data-in-Table-Storage#specifying-the-partition-key-and-row-key]].
+We will use this record type in the examples below. We will also assume, for the sake of these examples, that the Developer field is also used as the PartitionKey and the Name field is used as the RowKey. To understand how FSharp.Azure.Storage conceptually separates record fields away from the PK and RK table properties, please read [[Modifying Data in Table Storage|Modifying-Data-in-Table-Storage#specifying-the-partition-key-and-row-key]].
 
-FSharp.Azure also supports querying class types that implement the `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
+FSharp.Azure.Storage also supports querying class types that implement the `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
 
 ### Setting up
-The easiest way to use the FSharp.Azure API is to define a quick helper function that allows you to query for rows from a particular table:
+The easiest way to use the FSharp.Azure.Storage API is to define a quick helper function that allows you to query for rows from a particular table:
 
 ```
 open Microsoft.WindowsAzure.Storage
@@ -32,7 +32,7 @@ let tableClient = account.CreateCloudTableClient()
 let fromGameTable q = fromTable tableClient "Games" q
 ```
 
-The `fromGameTable` function fixes the `tableClient` and table name parameters of the `fromTable` function, so you don't have to keep passing them. This technique is very common when using the FSharp.Azure API.
+The `fromGameTable` function fixes the `tableClient` and table name parameters of the `fromTable` function, so you don't have to keep passing them. This technique is very common when using the FSharp.Azure.Storage API.
 
 ### Getting everything
 Here's how we'd query for all rows in the "Games" table:
@@ -85,7 +85,7 @@ The following operators/functions are supported for use inside the where lambda:
 * The `not` function
 
 ### Taking only the first n rows
-Table storage allows you to limit the query results to be only the first 'n' results it finds. Naturally, FSharp.Azure supports this.
+Table storage allows you to limit the query results to be only the first 'n' results it finds. Naturally, FSharp.Azure.Storage supports this.
 
 Here's an example query that limits the results to the first 5 multiplayer games made by Valve:
 
@@ -103,7 +103,7 @@ Azure table storage may not return all the results that match the query in one g
 * The query took longer than five seconds
 * The query crossed a partition boundary
 
-FSharp.Azure supports handling query segmentation manually as well as automatically. The `fromTable` function we used in the previous examples returns a `seq` that will automatically query for additional segments as you iterate.
+FSharp.Azure.Storage supports handling query segmentation manually as well as automatically. The `fromTable` function we used in the previous examples returns a `seq` that will automatically query for additional segments as you iterate.
 
 If you want to handle segmentation manually, you can use the `fromTableSegmented` function instead of `fromTable`. First, define a helper function:
 
@@ -139,7 +139,7 @@ let games2, segmentToken2 =
 In practice, you'd probably write a recursive function or a loop to iterate through the segments until a certain condition.
 
 ### Asynchronous support
-FSharp.Azure also supports asynchronous equivalents of `fromTable` and `fromTableSegmented`. To use them, you would first create your helper functions:
+FSharp.Azure.Storage also supports asynchronous equivalents of `fromTable` and `fromTableSegmented`. To use them, you would first create your helper functions:
 
 ```
 let fromGameTableAsync q = fromTableAsync tableClient "Games" q
