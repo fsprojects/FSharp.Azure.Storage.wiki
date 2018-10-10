@@ -24,6 +24,7 @@ Note that the record fields must be of types that Azure table storage supports; 
 * `Guid`
 * `DateTimeOffset`
 * `byte[]`
+* `Uri`
 
 In addition to record types, you can also use classes that implement the standard `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
 
