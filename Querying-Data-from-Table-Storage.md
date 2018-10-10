@@ -50,6 +50,20 @@ let etags = games |> Seq.map (fun game, metadata -> metadata.Etag)
 
 The etags in particular are useful when updating those records in table storage, because they allow you to utilise Azure Table Storage's optimistic concurrency protection to ensure nothing else has changed the record since you queried for it. See [[Modifying Data in Table Storage|Modifying-Data-in-Table-Storage]] for more information.
 
+If you'd like the ETag and Timestamp values to be written to fields on your record type as well, you can add `Etag` and `Timestamp` attributes to the record fields like so:
+
+```
+type Game = 
+    { Name : string
+      Developer : string
+      HasMultiplayer : bool
+      Notes : string
+      [<Timestamp>] Modified : DateTimeOffset option
+      [<Etag>] Etag : string option }
+```
+
+Note that these fields will be ignored when you save back to table storage, as they are system-controlled properties.
+
 ### Filtering with where
 The `Query.where` function allows you to use an F# quotation of a lambda to specify what conditions you want to filter by. The lambda you specify must be of type:
 
