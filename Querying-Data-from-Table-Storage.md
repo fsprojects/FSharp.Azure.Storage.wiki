@@ -98,7 +98,7 @@ let multiplayerValveGames =
 ```
 
 ### Query segmentation
-Azure table storage may not return all the results that match the query in one go. Instead it may split the results over multiple _segments_, each of which must be queried for separately and sequentially. [[According to MSDN|http://msdn.microsoft.com/en-US/library/azure/dd135718.aspx]], table storage will start segmenting results if:
+Azure table storage may not return all the results that match the query in one go. Instead it may split the results over multiple _segments_, each of which must be queried for separately and sequentially. [[According to the documentation|https://docs.microsoft.com/en-us/rest/api/storageservices/Query-Timeout-and-Pagination]], table storage will start segmenting results if:
 * The resultset contains more than 1000 items
 * The query took longer than five seconds
 * The query crossed a partition boundary
