@@ -17,14 +17,13 @@ type Game =
 
 We will use this record type in the examples below. We will also assume, for the sake of these examples, that the Developer field is also used as the PartitionKey and the Name field is used as the RowKey. To understand how FSharp.Azure.Storage conceptually separates record fields away from the PK and RK table properties, please read [[Modifying Data in Table Storage|Modifying-Data-in-Table-Storage#specifying-the-partition-key-and-row-key]].
 
-FSharp.Azure.Storage also supports querying class types that implement the `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
+FSharp.Azure.Storage also supports querying class types that implement the `Microsoft.Azure.Cosmos.Table.ITableEntity` interface.
 
 ### Setting up
 The easiest way to use the FSharp.Azure.Storage API is to define a quick helper function that allows you to query for rows from a particular table:
 
 ```
-open Microsoft.WindowsAzure.Storage
-open Microsoft.WindowsAzure.Storage.Table
+open Microsoft.Azure.Cosmos.Table
 
 let account = CloudStorageAccount.Parse "UseDevelopmentStorage=true;" //Or your connection string here
 let tableClient = account.CreateCloudTableClient()
