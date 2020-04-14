@@ -26,7 +26,7 @@ Note that the record fields must be of types that Azure table storage supports; 
 * `byte[]`
 * `Uri`
 
-In addition to record types, you can also use classes that implement the standard `Microsoft.WindowsAzure.Storage.Table.ITableEntity` interface.
+In addition to record types, you can also use classes that implement the standard `Microsoft.Azure.Cosmos.Table.ITableEntity` interface.
 
 For the remainder of this document however, we will focus on using record types.
 
@@ -84,8 +84,7 @@ The type of `GetIdentifier` is:
 The first thing to do is define a helper function `inGameTable` that will allow us to persist records to table storage into an existing table called "Games".
 
 ```f#
-open Microsoft.WindowsAzure.Storage
-open Microsoft.WindowsAzure.Storage.Table
+open Microsoft.Azure.Cosmos.Table
 
 let account = CloudStorageAccount.Parse "UseDevelopmentStorage=true;" //Or your connection string here
 let tableClient = account.CreateCloudTableClient()
