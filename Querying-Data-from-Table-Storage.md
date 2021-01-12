@@ -1,13 +1,13 @@
 To use the FSharp.Azure.Storage querying functions open the `TableStorage` module:
 
-```
+```fsharp
 open FSharp.Azure.Storage.Table
 ```
 
 ### Compatible Types
 To provide an idiomatic F# experience when querying table storage, FSharp.Azure.Storage supports the use of record types when querying. For example, the following record type would be used to read a table with columns that match the field names:
 
-```
+```fsharp
 type Game = 
     { Name : string
       Developer : string
@@ -22,7 +22,7 @@ FSharp.Azure.Storage also supports querying class types that implement the `Micr
 ### Setting up
 The easiest way to use the FSharp.Azure.Storage API is to define a quick helper function that allows you to query for rows from a particular table:
 
-```
+```fsharp
 open Microsoft.Azure.Cosmos.Table
 
 let account = CloudStorageAccount.Parse "UseDevelopmentStorage=true;" //Or your connection string here
@@ -36,13 +36,13 @@ The `fromGameTable` function fixes the `tableClient` and table name parameters o
 ### Getting everything
 Here's how we'd query for all rows in the "Games" table:
 
-```
+```fsharp
 let games = Query.all<Game> |> fromGameTable
 ```
 
 `games` above is of type `seq<Game * EntityMetadata>`. The `EntityMetadata` type contains the Etag and Timestamp of each Game. Here's how you might work with that:
 
-```
+```fsharp
 let gameRecords = games |> Seq.map fst
 let etags = games |> Seq.map (fun game, metadata -> metadata.Etag)
 ```
@@ -51,7 +51,7 @@ The etags in particular are useful when updating those records in table storage,
 
 If you'd like the ETag and Timestamp values to be written to fields on your record type as well, you can add `Etag` and `Timestamp` attributes to the record fields like so:
 
-```
+```fsharp
 type Game = 
     { Name : string
       Developer : string
@@ -66,7 +66,7 @@ Note that these fields will be ignored when you save back to table storage, as t
 ### Filtering with where
 The `Query.where` function allows you to use an F# quotation of a lambda to specify what conditions you want to filter by. The lambda you specify must be of type:
 
-```
+```fsharp
 'T -> SystemProperties -> bool
 ```
 
@@ -74,7 +74,7 @@ The `SystemProperties` type allows you to construct filters against system prope
 
 For example, this is how we'd get an individual record by PartitionKey and RowKey:
 
-```
+```fsharp
 let halo4, metadata = 
     Query.all<Game>
     |> Query.where <@ fun g s -> s.PartitionKey = "343 Industries" && s.RowKey = "Halo 4" @>
@@ -86,7 +86,7 @@ You can, however, query over properties on your record type too. Be aware that q
 
 For example, if we wanted to find all multiplayer games made by Valve, we could write:
 
-```
+```fsharp
 let multiplayerValveGames = 
     Query.all<Game>
     |> Query.where <@ fun g s -> s.PartitionKey = "Valve" && g.HasMultiplayer @>
@@ -102,7 +102,7 @@ Table storage allows you to limit the query results to be only the first 'n' res
 
 Here's an example query that limits the results to the first 5 multiplayer games made by Valve:
 
-```
+```fsharp
 let multiplayerValveGames = 
     Query.all<Game>
     |> Query.where <@ fun g s -> s.PartitionKey = "Valve" && g.HasMultiplayer @>
@@ -120,13 +120,13 @@ FSharp.Azure.Storage supports handling query segmentation manually as well as au
 
 If you want to handle segmentation manually, you can use the `fromTableSegmented` function instead of `fromTable`. First, define a helper function:
 
-```
+```fsharp
 let fromGameTableSegmented c q = fromTableSegmented tableClient "Games" c q
 ```
 
 The `fromGameTableSegmented` function will have the type:
 
-```
+```fsharp
 TableContinuationToken option -> EntityQuery<'T> -> List<'T * EntityMetadata> * TableContinuationToken option
 ```
 
@@ -134,7 +134,7 @@ This means it takes an optional continuation token and the query, and returns th
 
 Here's an example that gets the first two segments of query results:
 
-```
+```fsharp
 let query = Query.all<Game>
 
 let games1, segmentToken1 = 
@@ -154,7 +154,7 @@ In practice, you'd probably write a recursive function or a loop to iterate thro
 ### Asynchronous support
 FSharp.Azure.Storage also supports asynchronous equivalents of `fromTable` and `fromTableSegmented`. To use them, you would first create your helper functions:
 
-```
+```fsharp
 let fromGameTableAsync q = fromTableAsync tableClient "Games" q
 let fromGameTableSegmentedAsync c q = fromTableSegmentedAsync tableClient "Games" c q
 ```
@@ -163,7 +163,7 @@ let fromGameTableSegmentedAsync c q = fromTableSegmentedAsync tableClient "Games
 
 Here's an example of using ``fromTableAsync``:
 
-```
+```fsharp
 let valveGames = 
     Query.all<Game> 
     |> Query.where <@ fun g s -> s.PartitionKey = "Valve" @> 
@@ -172,7 +172,7 @@ let valveGames =
 ```
 
 And finally, an example using the asynchronous segmentation variant:
-```
+```fsharp
 let asyncOp = async {
     let query = Query.all<Game>
 
