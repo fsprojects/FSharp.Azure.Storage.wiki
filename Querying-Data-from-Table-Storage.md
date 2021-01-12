@@ -149,7 +149,7 @@ let games2, segmentToken2 =
     query |> fromGameTableSegmented segmentToken1
 ```
 
-In practice, you'd probably write a recursive function or a loop to iterate through the segments until a certain condition.
+In practice, you'd probably write a recursive function or a loop to iterate through the segments until a certain condition, or use the asynchronous sequences support (see below).
 
 ### Asynchronous support
 FSharp.Azure.Storage also supports asynchronous equivalents of `fromTable` and `fromTableSegmented`. To use them, you would first create your helper functions:
@@ -192,3 +192,21 @@ let asyncOp = async {
 
 let games = asyncOp |> Async.RunSynchronously
 ```
+
+## Asynchronous sequences
+If you need to query a large number of rows and you don't want to materialise them all in memory simultaneously, you can stream through them by using the `fromTableSegmentedAsyncSeq` function. This function returns an `AsyncSeq` (from the [`FSharp.Control.AsyncSeq`](https://fsprojects.github.io/FSharp.Control.AsyncSeq/) library), where each item yielded by the sequence is a segment's worth of rows.
+
+```fsharp
+let fromGameTableSegmentedAsyncSeq q = fromTableSegmentedAsyncSeq tableClient "Games" q
+
+let printAllGames = async {
+    do! Query.all<Game>
+        |> fromGameTableSegmentedAsyncSeq
+        |> AsyncSeq.iter (fun rows ->
+            for (game, metadata) in rows do
+                printfn "%A" game
+        )
+}
+```
+
+For more information about what you can do with asynchronous sequences, see the [`FSharp.Control.AsyncSeq` documentation](https://fsprojects.github.io/FSharp.Control.AsyncSeq/).
