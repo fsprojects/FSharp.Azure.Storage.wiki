@@ -1,13 +1,13 @@
 To use the FSharp.Azure.Storage table storage functions, open the `TableStorage` module:
 
-```
+```fsharp
 open FSharp.Azure.Storage.Table
 ```
 
 ### Compatible Types
 In order to provide an idiomatic F# experience when talking to Azure table storage, FSharp.Azure.Storage supports the use of record types. For example, this is a record you could store in table storage:
 
-```
+```fsharp
 type Game = 
     { Name : string
       Developer : string
@@ -38,7 +38,7 @@ However, FSharp.Azure.Storage still needs to be able to derive a Partition Key a
 #### Attributes
 You can use attributes to specify which of your record fields are the PartitionKey and RowKey fields. Here's an example:
 
-```
+```fsharp
 type Game = 
     { [<RowKey>] Name : string
       [<PartitionKey>] Developer : string
@@ -51,7 +51,7 @@ Sometimes you need to be able to have more control over the values of the Partit
 
 To cope with this situation, you can implement an interface on the record type:
 
-```
+```fsharp
 type Game = 
     { Name: string
       Developer : string
@@ -68,7 +68,7 @@ In the above example, we've derived the Row Key from both the Name and Platform 
 #### Replace EntityIdentiferReader.GetIdentifier with your own function
 For those purists who don't want to dirty their types with interfaces and attributes, there is the option of replacing a statically stored function with a different implementation. For example:
 
-```
+```fsharp
 let getGameIdentifier g = 
     { PartitionKey = g.Developer; RowKey = sprintf "%s-%s" g.Name g.Platform }
     
@@ -83,7 +83,7 @@ The type of `GetIdentifier` is:
 ### Setting up
 The first thing to do is define a helper function `inGameTable` that will allow us to persist records to table storage into an existing table called "Games".
 
-```f#
+```fsharp
 open Microsoft.Azure.Cosmos.Table
 
 let account = CloudStorageAccount.Parse "UseDevelopmentStorage=true;" //Or your connection string here
@@ -97,7 +97,7 @@ This technique of taking a library function and fixing the `tableClient` and tab
 ### Operations
 FSharp.Azure.Storage supports all the different Azure table storage modification operations and describes them in the `Operation` discriminated union:
 
-```
+```fsharp
 type Operation<'T> =
     | Insert          of entity : 'T
     | InsertOrMerge   of entity : 'T
@@ -115,7 +115,7 @@ The `Operation` discriminated union is used to wrap your record instance and des
 #### Inserting
 In order to insert a row into table storage we wrap our record using `Insert` and pass it to our helper function, like so:
 
-```
+```fsharp
 let game = 
     { Name = "Halo 4"
       Platform = "Xbox 360"
@@ -127,7 +127,7 @@ let result = game |> Insert |> inGameTable
 ```
 
 `result` is of type `OperationResult`:
-```
+```fsharp
 type OperationResult = 
     { HttpStatusCode : int 
       Etag : string }
@@ -135,7 +135,7 @@ type OperationResult =
 
 The other variations of Insert (InsertOrMerge and InsertOrReplace) can be used in a similar fashion:
 
-```
+```fsharp
 let result = game |> InsertOrMerge |> inGameTable
 let result = game |> InsertOrReplace |> inGameTable
 ```
@@ -143,7 +143,7 @@ let result = game |> InsertOrReplace |> inGameTable
 #### Replacing
 Replacing a record in table storage can be done similarly to inserting, with one caveat. Azure table storage provides optimistic concurrency protection using etags, so when replacing an existing record you also need to pass the etag that matches the row in table storage. For example:
 
-```
+```fsharp
 let game = 
     { Name = "Halo 4"
       Platform = "Xbox 360"
@@ -158,11 +158,11 @@ let gameChanged =
         Notes = "Finished the game in Legendary and Heroic difficulty." }
 
 let result = (gameChanged, originalResult.Etag) |> Replace |> inGameTable
-```
+```fsharp
 
 If you want to bypass the optimistic concurrency protection and just replace the row anyway, you can use `ForceReplace` instead of `Replace`:
 
-```
+```fsharp
 let result = gameChanged |> ForceReplace |> inGameTable
 ```
 
@@ -171,7 +171,7 @@ Merging is handled similarly to replacing, in that it requires the use of an eta
 
 As a demonstration, we'll define a new ``GameSummary`` record that omits the Notes field, so we can update the row without touching the Notes property at all.
 
-```
+```fsharp
 type GameSummary = 
     { Name : string
       Developer : string
@@ -184,7 +184,7 @@ type GameSummary =
 
 Now we'll use `Merge` to update an inserted row:
 
-```
+```fsharp
 let game = 
     { Name = "Halo 4"
       Platform = "Xbox 360"
@@ -205,14 +205,14 @@ let result = (gameSummary, originalResult.Etag) |> Merge |> inGameTable
 
 Like `Replace`, `Merge` has a ``ForceMerge`` variant that ignores the optimistic concurrency protection:
 
-```
+```fsharp
 let result = gameSummary |> ForceMerge |> inGameTable
 ```
 
 #### Deleting
 Deleting is handled similarly to `Replace` and `Merge` and requires an etag.
 
-```
+```fsharp
 let game = 
     { Name = "Halo 4"
       Platform = "Xbox 360"
@@ -227,13 +227,13 @@ let result = (game, originalResult.Etag) |> Delete |> inGameTable
 
 A `ForceDelete` variant exists for deleting even if the row has changed:
 
-```
+```fsharp
 let result = game |> ForceDelete |> inGameTable
 ```
 
 Often you want to be delete a row without actually loading it first. You can do this easily by using the `EntityIdentifier` record type which just lets you specify the Partition Key and Row Key of the row you want to delete:
 
-```
+```fsharp
 let result = 
     { EntityIdentifier.PartitionKey = "343 Industries"; RowKey = "Halo 4-Xbox 360" } 
     |> ForceDelete 
@@ -245,13 +245,13 @@ The `inGameTable` helper function we've been using uses the `inTable` library fu
 
 To do this we'll define a new helper function that will use `inTableAsync` instead:
 
-```
+```fsharp
 let inGameTableAsync game = inTableAsync tableClient "Games" game
 ```
 
 Then we can use that in a similar fashion:
 
-```
+```fsharp
 let game = 
     { Name = "Halo 4"
       Platform = "Xbox 360"
@@ -264,7 +264,7 @@ let result = game |> Insert |> inGameTableAsync |> Async.RunSynchronously
 
 One obvious advantage of asynchrony is that we can very easily start performing operations in parallel. Here's an example where we insert two records in parallel:
 
-```
+```fsharp
 let games = 
     [
         { Name = "Halo 4"
@@ -298,13 +298,13 @@ However, there are some restrictions on what can go into a batch. They are:
 * There can be no more than 100 operations in a single batch
 
 FSharp.Azure.Storage provides functions to make batching easy. First we'll define a batching helper function:
-```
+```fsharp
 let inGameTableAsBatch game = inTableAsBatch tableClient "Games" game
 ```
 
 Now let's generate 150 Halo games and 50 Portal games, batch them up and insert them into table storage:
 
-```
+```fsharp
 let games = 
     [seq { for i in 1 .. 50 -> 
             { Developer = "Valve"; Name = sprintf "Portal %i" i; Platform = "PC"; HasMultiplayer = true; Notes = "" } };
@@ -324,13 +324,13 @@ The `autobatch` function splits the games by Partition Key and then into groups 
 
 If we wanted to do this asynchronously and in parallel, we could first define another helper function:
 
-```
+```fsharp
 let inGameTableAsBatchAsync game = inTableAsBatchAsync tableClient "Games" game
 ```
 
 Then use it:
 
-```
+```fsharp
 let results = 
     games 
     |> Seq.map Insert 
