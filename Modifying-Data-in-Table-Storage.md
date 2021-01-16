@@ -15,7 +15,7 @@ type Game =
       Notes : string }
 ```
 
-Note that the record fields must be of types that Azure table storage supports; that is:
+Note that the record fields must be of [types that Azure table storage supports](https://docs.microsoft.com/en-us/rest/api/storageservices/Understanding-the-Table-Service-Data-Model?redirectedfrom=MSDN#property-types); that is:
 * `string`
 * `int`
 * `int64`
@@ -31,7 +31,7 @@ In addition to record types, you can also use classes that implement the standar
 For the remainder of this document however, we will focus on using record types.
 
 ### Specifying the Partition Key and Row Key
-One of the design goals of the FSharp.Azure.Storage API is to ensure that your record types are persistence independent. This is unlike the standard `ITableEntity` interface, which forces you to implement the PartitionKey and RowKey properties. (And therefore if you're using that interface, you don't need to do any of things in this section.)
+One of the design goals of the FSharp.Azure.Storage API is to ensure that your record types are persistence independent. This is unlike the standard `ITableEntity` interface, which forces you to implement the PartitionKey and RowKey properties. (And therefore if you're using that interface, you don't need to do any of the things in this section.)
 
 However, FSharp.Azure.Storage still needs to be able to derive a Partition Key and Row Key from your record type in order to be able to insert it (etc) into table storage. There are three ways of setting this up:
 
