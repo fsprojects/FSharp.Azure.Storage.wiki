@@ -158,7 +158,7 @@ let gameChanged =
         Notes = "Finished the game in Legendary and Heroic difficulty." }
 
 let result = (gameChanged, originalResult.Etag) |> Replace |> inGameTable
-```fsharp
+```
 
 If you want to bypass the optimistic concurrency protection and just replace the row anyway, you can use `ForceReplace` instead of `Replace`:
 
